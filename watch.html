@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>AGENT IS YOU · Live play</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131a;color:#f3f4ec;font:15px/1.6 "Microsoft YaHei UI",sans-serif}main{max-width:1080px;margin:auto;padding:4vmin}
+header,footer,.line{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #333a46;color:#93a4b6;font-weight:600;letter-spacing:1px}
+.brand{color:#79dec8;font:800 17px Consolas,monospace;letter-spacing:2px}
+h1{font-size:clamp(24px,4vw,42px);line-height:1.35;letter-spacing:.03em;margin:25px 0 12px}h2{font-size:14px;color:#abb7c9;margin:0 0 12px;font-weight:600}
+#phase{border-radius:20px;padding:4px 15px;background:#353b47;color:#e1e9f3}
+#phase.on{background:#163c37;color:#85f2cc}#phase.win{background:#ffdb7a;color:#12161d}
+.goal{font-weight:600;min-height:42px;font-size:18px;line-height:1.65;margin:10px 0 22px;color:#ffda8b;overflow-wrap:anywhere}
+section{background:#191f2b;border:1px solid #293444;padding:20px;border-radius:16px;min-width:0}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:16px 0}
+.mono,#rules,#path,#moved,time{font-family:Consolas,"Microsoft YaHei UI",monospace;font-variant-numeric:tabular-nums}
+#path{display:flex;gap:6px;overflow:hidden;margin:12px 0;min-height:42px}
+.key{font-size:25px;background:#2a3343;border:1px solid #384356;border-radius:9px;flex:0 0 41px;line-height:39px;text-align:center}
+.key:first-child{color:#0e151c;background:#79dec8;font-weight:800;margin-right:8px}
+#meter{height:5px;background:#343d4c;border-radius:100px;overflow:hidden}#fill{background:#79dec8;height:100%;transition:width .13s}
+#count{font:700 20px Consolas,monospace}#speed,#label,footer,time{color:#95a6be;font-size:13px}
+#rules{display:flex;flex-wrap:wrap;gap:7px;align-content:start;font-weight:600}
+.rule{background:#283041;padding:3px 10px;border-radius:6px;overflow-wrap:anywhere}.hi{background:#1b443d;color:#a9ffdf}
+#log{max-height:440px;overflow:auto;scrollbar-width:thin}
+.event{display:grid;grid-template-columns:74px 1fr;border-top:1px solid #303947;padding:9px 0;word-break:break-word}
+.plus{color:#86e9c9}.minus{color:#ffa79f}
+#moved{color:#c4cfe0;min-height:25px;word-break:break-word}
+.times{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.times div{border-left:2px solid #375064;padding:0 12px;display:flex;flex-direction:column;font-size:13px;color:#a6b6c8}
+.times b{font:600 21px/1.6 Consolas,monospace;color:#d8e7ec}
+.times div:first-child{border-color:#79dec8}.times div:first-child b{color:#79dec8}
+.hint{font-size:12px;color:#90a2b7;margin:12px 0 0}
+#notebook{margin-bottom:16px}
+#notebook h2{margin:0}#tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:20px}
+.tip{margin-top:16px;min-width:0;overflow-wrap:anywhere;font-size:14px;color:#dbe3f0}
+.tip h3{font-size:16px;color:#8defd3;margin:0}
+.tip p{margin:8px 0 0}.tip .match{color:#abb7c9;font-size:13px}
+.tip .caution{color:#ffda8b}.tip .warning{color:#ffada3}
+#label.old{color:#e0bd76}
+button{cursor:pointer;background:#252e3d;border:1px solid #465367;border-radius:8px;color:#e5eaf2;padding:8px 15px}
+button:hover{border-color:#79dec8}button:focus-visible{outline:2px solid #79dec8}#error{color:#ff9787}
+@media(max-width:720px){.grid{grid-template-columns:1fr}section{padding:15px}main{padding:16px}.goal{font-size:16px}}
+</style>
+<main>
+<header><span class="brand">AGENT IS YOU</span><span id="label">Waiting for game data</span><button id="freeze">Freeze view</button></header>
+<div class="line"><h1 id="title">Live play</h1><span id="phase">Idle</span></div>
+<div class="goal" id="goal">Start a live sequence to see its goal and the results of each move.</div>
+<section>
+<div class="line"><div>Confirmed moves  <span id="count">0 / 0</span></div><span id="speed"></span></div>
+<div id="path"></div><div id="meter"><div id="fill"></div></div>
+<div style="margin-top:12px" id="moved"></div><div id="error"></div>
+<div class="times">
+<div>Mean step time<b id="stepTime">—</b></div><div>Execution time<b id="runTime">—</b></div>
+<div>Pacing delay<b id="paceTime">—</b></div><div>Time between runs<b id="gapTime">—</b></div>
+</div>
+<p class="hint">Execution includes the game response and state checks. The interval between runs can include transitions, observation and time waiting for input.</p>
+</section>
+<div class="grid">
+<section><h2>Events · newest first</h2><div id="log"></div></section>
+<section><h2>Current rules</h2><div id="rules"></div></section>
+</div>
+<section id="notebook" hidden>
+<h2>Techniques matched to the starting board</h2>
+<div id="tips"></div>
+<p class="hint">These suggestions come from the local notebook. Check the layout before applying them.</p>
+</section>
+<footer>Read-only viewer · Freezing the display leaves gameplay running. <span id="stamp"></span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let frozen=false,version='',loading=false,last;
+const keys={u:'↑',l:'←',r:'→',d:'↓',w:'·',z:'↶',up:'↑',left:'←',right:'→',down:'↓',wait:'·',undo:'↶'};
+function cell(parent,name,style,txt){let e=document.createElement(name); e.className=style; e.textContent=txt;parent.append(e);return e}
+function freshness(){
+ if(!version)return;
+ const old=Date.now()-1000*version>20000;
+ $('label').className=old?'old':'';
+ $('label').textContent=(old?'Last recorded state / ':'')+$('label').dataset.caption;
+ $('stamp').textContent='Updated '+new Date(1000*version).toLocaleString('en-GB',{hour12:false})
+}
+$('freeze').onclick=()=>{frozen=!frozen;$('freeze').textContent=frozen?'Resume updates':'Freeze view';if(!frozen&&last)window.onBabaUpdate(last)};
+window.onBabaUpdate = data=>{
+ last=data;
+ if(frozen||version===data.timestamp)return;
+ version=data.timestamp;
+ const {state:s,last:a}=data;
+ $('title').textContent=s.title||'Live play';
+ $('label').dataset.caption=(s.slot?'Slot '+s.slot+' / ':'')+(s.level_label&&s.level_label!=='hmhmh'?s.level_label:s.level||'')+' / Turn '+(s.turns||0)+' · Undos '+(s.undos||0);
+ freshness();
+ const t=data.timing||{},fmt=x=>x==null?'—':x<1000?x.toFixed(1)+' ms':(x/1000).toFixed(2)+' s';
+ $('stepTime').textContent=fmt(t.mean_step_ms);
+ $('runTime').textContent=fmt(t.execute_ms);
+ $('paceTime').textContent=fmt(t.pace_ms);
+ $('gapTime').textContent=fmt(t.gap_ms);
+ $('goal').textContent=data.goal||'Waiting for the next sequence';
+ $('phase').className=data.stop==='win'?'win':data.phase==='playing'?'on':'';
+ $('phase').textContent=data.stop==='win'?'Cleared':({playing:'Playing',idle:'Ready',paused:'Paused',stopping:'Stopping',finished:data.stop==='complete'?'Complete':'Stopped'})[data.phase];
+ $('speed').textContent='Target '+data.steps_per_second+' moves/s · Last move in green';
+ const total=data.confirmed+data.queued+Number(data.executing);
+ $('count').textContent=data.confirmed+' / '+total;
+ $('fill').style.width=(total?100*data.confirmed/total:0)+'%';
+ $('path').replaceChildren();
+ for(const k of [a.action,...data.next])cell($('path'),'span','key',keys[k]||'–');
+ $('moved').textContent=(a.moved||[]).map(([k,pos])=>k+' '+(pos?'('+pos.join(',')+')':'removed')).join('  ');
+ $('error').textContent=data.error||(['complete','win','stopped',''].includes(data.stop)?'':data.stop);
+ $('log').replaceChildren();
+ for(const e of [...data.events].reverse()){
+  const row=cell($('log'),'div','event','');cell(row,'time','',e.time);
+  cell(row,'span',e.message.startsWith('+')?'plus':e.message.startsWith('−')?'minus':'',e.message)
+ }
+ $('rules').replaceChildren();
+ for(const rule of s.rules||[])cell($('rules'),'div','rule'+((a.added||[]).includes(rule)?' hi':''),rule.toUpperCase());
+ $('notebook').hidden=!data.tips?.length;
+ $('tips').replaceChildren();
+ for(const tip of data.tips||[]){
+  const panel=cell($('tips'),'article','tip','');
+  cell(panel,'h3','',tip.title);
+  const status={untested:'Untested',mixed:'Mixed results',failed:'Only failures reported',clear_linked:'Linked to a map clear',reported_success:'Reported success'};
+  cell(panel,'p','match',[status[tip.status]||'',...(tip.matched||[])].join(' · '));
+  cell(panel,'p','',tip.tactic);
+  if(tip.caution)cell(panel,'p','caution',tip.caution);
+  if(tip.last_failure)cell(panel,'p','warning','Last failure · '+tip.last_failure);
+ }
+};
+function load(){if(loading||frozen)return;loading=true;let script=document.createElement('script');
+ script.src='watch_data.js?v='+Date.now();script.onload=script.onerror=()=>{script.remove();loading=false};document.head.append(script)}
+load();setInterval(load,180);setInterval(freshness,1000);
+</script>
+</html>

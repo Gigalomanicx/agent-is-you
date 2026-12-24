@@ -1,0 +1,4 @@
+mcp==1.30.0
+pydantic==2.14.4
+Pillow==13.0.0
+pywin32==312
