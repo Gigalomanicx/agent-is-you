@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>AGENT IS YOU · Agent Cast</title>
+<style>
+:root{color-scheme:dark;--bg:#14131e;--panel:#211f30;--quiet:#bdb7d2;--line:#38344b;--ink:#f8f5ff;--accent:#d6b7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1200px,94%);margin:0 auto;padding:32px 0}
+header,.bar,.switches,.controls,.modes,footer,.title{display:flex;align-items:center;gap:10px}
+header,.bar,footer{justify-content:space-between}
+header{margin-bottom:26px}
+h1,h2,h3,p{margin:0}
+h1,.number,.name,#level,.tag{font-family:Consolas,"Courier New",monospace;font-weight:bold}
+h1{font-size:clamp(20px,3.2vw,36px);line-height:1.15;letter-spacing:-1px}
+h1 b{color:#be9fff}h1 i{color:#ff9959;font-style:normal}
+.tag{font-size:13px;color:var(--quiet);letter-spacing:1.1px}
+h2{font-size:20px;font-weight:650}
+button{background:#28263a;font:inherit;color:var(--ink);cursor:pointer;border:1px solid #403d55;border-radius:7px;padding:7px 13px;min-height:40px}
+button:hover{border-color:var(--accent);background:#34304b}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+button[aria-pressed=true]{color:#151322;background:var(--accent);border-color:var(--accent);font-weight:bold}
+section{display:grid;grid-template-columns:1.16fr 1fr;gap:24px;align-items:start}
+article,aside{min-width:0}
+img{image-rendering:pixelated;object-fit:contain;user-select:none}
+.bar{padding-bottom:13px;min-height:48px}
+.number{color:var(--accent);letter-spacing:1px}
+.board{background:#1b1929;border-radius:12px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.stage,.words{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.stage{background-image:radial-gradient(#38344b 1px,transparent 1px);background-size:28px 28px;padding:30px 0 18px}
+.display{position:relative;isolation:isolate;line-height:0}
+.display:after{content:"";display:block;position:absolute;background:#100f19;border-radius:50%;width:49%;height:11%;left:25%;bottom:-3%;z-index:-1}
+.stage img{width:min(80%,192px);aspect-ratio:1}
+#emblem{width:min(73%,168px);position:relative;margin-top:8px}
+.words{background:#242136;padding:13px 0 15px;border-top:1px solid var(--line)}
+.words>div{display:flex;align-items:center;justify-content:center;gap:11px}
+.words>div+div{border-left:1px solid #46415b}
+.words img{width:60px;height:60px}
+.words.dim img{filter:brightness(45%)}
+.name{font-size:clamp(14px,1.35vw,19px);letter-spacing:.6px}
+.controls{flex-wrap:wrap;justify-content:space-between;padding:18px 0 0}
+.switches,.modes{gap:5px;flex-wrap:wrap}
+.switches button{width:42px;padding:3px;font:22px/1 "Segoe UI Symbol",sans-serif}
+.modes button{font-size:14px;padding:9px 11px}
+#pause{min-width:76px}
+.options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;color:var(--quiet)}
+label{display:flex;align-items:center;gap:6px;cursor:pointer}
+input{accent-color:var(--accent);height:17px;width:17px}
+#level{color:var(--accent);letter-spacing:.3px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cards button{padding:12px 4px;display:grid;justify-items:center;gap:5px;border:1px solid var(--line);background:#211f30;min-width:0}
+.cards button:hover{background:#302d43}
+.cards button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#302e43;color:var(--accent)}
+.cards span{font:700 14px/1.2 Consolas,monospace;letter-spacing:.5px}
+.mini{display:flex;align-items:center;justify-content:center;gap:5px}
+.mini img{width:48px;height:48px}
+.mini img+img{width:24px;height:24px}
+footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0 0;flex-wrap:wrap;color:var(--quiet);font-size:13px}
+.hint{color:var(--quiet);font-size:13px}
+@media (max-width:910px){section{grid-template-columns:1fr;gap:25px}.cards{grid-template-columns:repeat(5,minmax(0,1fr))}main{max-width:720px}}
+@media (max-width:585px){main{padding-top:14px}header{margin-bottom:15px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.title .tag{display:none}.controls{gap:10px}.words>div{flex-direction:column;gap:4px}.words img{width:48px;height:48px}.stage{padding:20px 0 13px}.options{font-size:13px}.bar{padding-bottom:9px}.switches button{width:37px}.modes button{padding:6px 8px}#level{font-size:13px}h2{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="title"><h1>AGENT <b>IS</b> <i>YOU</i></h1><span class="tag">/ AGENT CAST</span></div>
+  <button id="lang" type="button">English</button>
+</header>
+<section>
+  <article>
+    <div class="bar"><h2 data-label="preview"></h2><span id="position" class="number"></span></div>
+    <div class="board">
+      <div class="stage">
+        <div class="display"><img id="actor" alt=""></div>
+        <div class="display"><img id="emblem" alt=""></div>
+      </div>
+      <div class="words" id="words">
+        <div><img id="noun1" alt=""><span id="heroName" class="name"></span></div>
+        <div><img id="noun2" alt=""><span id="badgeName" class="name"></span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="switches">
+        <button data-dir="2" data-hint="left">←</button>
+        <button data-dir="1" data-hint="up">↑</button>
+        <button data-dir="3" data-hint="down">↓</button>
+        <button data-dir="0" data-hint="right">→</button>
+      </div>
+      <div class="modes">
+        <button data-mode="idle" data-label="idle"></button>
+        <button data-mode="walk" data-label="walk"></button>
+        <button data-mode="sleep" data-label="sleep"></button>
+        <button id="pause"></button>
+      </div>
+    </div>
+    <div class="options">
+      <label><input id="active" type="checkbox" checked><span data-label="active"></span></label>
+      <span id="level"></span>
+    </div>
+  </article>
+  <aside>
+    <div class="bar"><h2 data-label="roster"></h2><span class="hint" data-label="select"></span></div>
+    <div class="cards" id="cards"></div>
+  </aside>
+</section>
+<footer><p data-label="path"></p><p data-label="note"></p></footer>
+</main>
+<script>
+"use strict";
+const pairs=__PAIRS__;
+const sprites=__SPRITES__;
+const labels={
+  zh:{preview:"动作预览",roster:"角色图鉴",select:"点选一组物件",idle:"待机",walk:"行走",sleep:"睡眠",pause:"暂停",resume:"播放",active:"文字生效",left:"朝左",right:"朝右",up:"朝上",down:"朝下",path:"游戏内打开「自定义关卡 → 游玩自定义关卡」，搜索 agent。",note:"离线图鉴 · 方向键转身 · 空格暂停"},
+  en:{preview:"Preview",roster:"Cast",select:"Select a pair",idle:"Idle",walk:"Walk",sleep:"Sleep",pause:"Pause",resume:"Play",active:"Active words",left:"Face left",right:"Face right",up:"Face up",down:"Face down",path:"Open Custom Levels → Play custom levels and search for agent.",note:"Offline gallery · Arrow keys to turn · Space to pause"}
+};
+const $=id=>document.getElementById(id);
+const each=(query,fn)=>document.querySelectorAll(query).forEach(fn);
+let language="zh", index=0, direction=3, mode="idle", tick=0;
+let paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const image=(name,bank,frame)=>"data:image/png;base64,"+sprites[name+"_"+bank+"_"+frame];
+const cards=[];
+pairs.forEach(([hero,icon],i)=>{
+  const button=document.createElement("button");
+  const duo=document.createElement("div");
+  duo.className="mini";
+  for(const [n,bank] of [[hero,24],[icon,0]]){
+    const art=document.createElement("img");
+    art.alt="";art.src=image(n,bank,1);duo.append(art);
+  }
+  const caption=document.createElement("span");
+  caption.textContent=hero.toUpperCase();
+  button.title=hero.toUpperCase()+" · "+icon.toUpperCase();
+  button.setAttribute("aria-label",button.title);
+  button.append(duo,caption);
+  button.onclick=()=>{index=i;tick=0;refresh()};
+  cards.push(button);$("cards").append(button);
+});
+function draw(){
+  const [hero,icon]=pairs[index];
+  const step=mode==="sleep"?-1:mode==="walk"?tick%4:0;
+  const frame=1+Math.floor(tick/2)%3;
+  $("actor").src=image(hero,(8*direction+step+32)%32,frame);
+  $("emblem").src=image(icon,0,frame);
+  $("noun1").src=image("text_"+hero,0,frame);
+  $("noun2").src=image("text_"+icon,0,frame);
+}
+function refresh(){
+  const [hero,icon,colour,badgeColour,levels]=pairs[index];
+  const copy=labels[language];
+  document.documentElement.lang=language==="zh"?"zh-CN":"en";
+  document.documentElement.style.setProperty("--accent",colour);
+  $("lang").textContent=language==="zh"?"English":"中文";
+  $("position").textContent=String(index+1).padStart(2,"0")+" / "+pairs.length;
+  $("heroName").textContent=hero.toUpperCase();
+  $("badgeName").textContent=icon.toUpperCase();
+  $("heroName").style.color=colour;$("badgeName").style.color=badgeColour;
+  $("level").textContent="AGENT "+levels;
+  $("pause").textContent=paused?copy.resume:copy.pause;
+  each("[data-label]",el=>el.textContent=copy[el.dataset.label]);
+  each("[data-hint]",el=>{el.title=copy[el.dataset.hint];el.setAttribute("aria-label",el.title)});
+  each("[data-dir]",el=>el.setAttribute("aria-pressed",Number(el.dataset.dir)===direction));
+  each("[data-mode]",el=>el.setAttribute("aria-pressed",el.dataset.mode===mode));
+  cards.forEach((el,i)=>el.setAttribute("aria-pressed",i===index));
+  draw();
+}
+each("[data-dir]",el=>el.onclick=()=>{direction=Number(el.dataset.dir);refresh()});
+each("[data-mode]",el=>el.onclick=()=>{mode=el.dataset.mode;tick=0;refresh()});
+$("lang").onclick=()=>{language=language==="zh"?"en":"zh";refresh()};
+$("pause").onclick=()=>{paused=!paused;refresh()};
+$("active").onchange=()=>{$("words").classList.toggle("dim",!$("active").checked)};
+document.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey) return;
+  const d=["ArrowRight","ArrowUp","ArrowLeft","ArrowDown"].indexOf(event.key);
+  if(d!==-1){event.preventDefault();direction=d;refresh()}
+  if(event.code==="Space"&&event.target.tagName!=="INPUT"){
+    event.preventDefault();
+    if(!event.repeat) $("pause").click();
+  }
+});
+refresh();
+setInterval(()=>{if(!paused&&!document.hidden){tick=(tick+1)%120;draw()}},145);
+</script>
+</body>
+</html>

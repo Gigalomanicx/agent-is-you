@@ -1,0 +1,7 @@
+{
+  "namespace": "gardenkit",
+  "first_id": 7201,
+  "objects": [
+    {"name": "sprig", "walking": false}
+  ]
+}
