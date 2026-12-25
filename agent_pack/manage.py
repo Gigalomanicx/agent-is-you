@@ -10,9 +10,9 @@ import subprocess
 from pathlib import Path
 
 if __package__:
-    from .roster import HEROES, LEVEL_COUNT, NOUNS, SYMBOLS
+    from .roster import HEROES, NOUNS, SYMBOLS
 else:
-    from roster import HEROES, LEVEL_COUNT, NOUNS, SYMBOLS
+    from roster import HEROES, NOUNS, SYMBOLS
 
 PLUGIN = "Data/Lua/agent_cast.lua"
 DEFAULT_GAME = r"F:\SteamLibrary\steamapps\common\Baba Is You"
@@ -31,9 +31,6 @@ def allowed_files():
             yield f"Data/Sprites/aiy_{icon}_0_{frame}.png"
         for noun in NOUNS:
             yield f"Data/Sprites/text_aiy_{noun}_0_{frame}.png"
-    for i in range(1, LEVEL_COUNT + 1):
-        for ext in ("png", "ld", "l"):
-            yield f"Data/Worlds/levels/aiy_duo_{i:02}.{ext}"
     yield PLUGIN
 
 

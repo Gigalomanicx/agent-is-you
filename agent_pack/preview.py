@@ -55,40 +55,6 @@ def put(canvas, sprite, cx, top, scale):
     canvas.paste(sprite, (cx - sprite.width // 2, top), sprite)
 
 
-def thumbnail(number):
-    """Two large silhouettes remain legible in a small level browser button."""
-    out = Image.new("RGB", (216, 112), BG)
-    draw = ImageDraw.Draw(out)
-    draw.rectangle((0, 86, 215, 111), fill=PANEL)
-    for x, y, r, c in [
-        (22, 25, 2, LILAC),
-        (98, 16, 3, MUTED),
-        (192, 32, 3, ORANGE),
-        (10, 63, 1, MUTED),
-        (205, 76, 1, MUTED),
-        (119, 83, 2, WHITE),
-    ]:
-        sparkle(draw, x, y, c, r)
-    duo = {
-        1: (actor("gpt", 0), actor("claude", 2)),
-        2: (symbol("blossom"), symbol("burst")),
-        3: (symbol("burst"), actor("gpt", 3)),
-        4: (actor("glm", 0), actor("grok", 2)),
-        5: (actor("deepseek", 0), actor("ernie", 2)),
-        6: (actor("doubao", 0), actor("minimax", 2)),
-        7: (actor("mimo", 0), actor("mistral", 2)),
-        8: (actor("gemini", 0), actor("muse", 2)),
-    }[number]
-    for i, sprite in enumerate(duo):
-        x = 60 + 96 * i
-        draw.ellipse((x - 29, 85, x + 29, 91), fill="#100f19")
-        put(out, sprite, x, 19, 3)
-    for i in range(8):
-        x = 66 + i * 11
-        draw.rectangle((x, 99, x + 6, 102), fill=WHITE if number == i + 1 else MUTED)
-    return out
-
-
 def pose(tick):
     """A complete loop with a short pause at each turn."""
     tick %= FRAMES

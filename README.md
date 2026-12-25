@@ -4,13 +4,13 @@
 
 [简体中文](README.zh-CN.md) · **[Download Agent Cast](packages/Agent-Cast.zip?raw=true)** · [Cast and installation guide](agent_pack/README.md) · [MCP guide](docs/mcp.md)
 
-An unofficial Baba Is You mod with **15 AI characters, 15 emblems, 30 movable words and 8 levels**. Try making the white knot YOU and the orange starburst WIN.
+An unofficial Baba Is You mod with **15 AI characters, 15 emblems, and 30 movable words**. Try making the white knot YOU and the orange starburst WIN.
 
-## Play
+## Install and use
 
 1. Close the game and extract the ZIP outside the game folder.
 2. Merge the included `Data` folder into the directory containing `Baba Is You.exe`.
-3. Open **Custom Levels → Play custom levels**, search for `agent` and choose a level.
+3. Open the **Level Editor** and search the object list for `GPT` or `CLAUDE` to add a character and its word.
 
 Built for the Windows Steam release, build 483. Play directly with the keyboard or [set up the optional MCP server](docs/mcp.md) to let an AI play, watch its moves and save techniques.
 

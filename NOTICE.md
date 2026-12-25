@@ -4,7 +4,7 @@
 
 ## AGENT IS YOU
 
-**Gigalomanicx** publishes the project’s own contributions under [CC BY-NC-SA 4.0](LICENSE) to the extent the project holds the relevant rights. This covers the project's code, documentation, original level layouts and contributions to the pixel art and animation, including the README preview. The same terms apply to those contributions in Agent Cast.
+**Gigalomanicx** publishes the project’s own contributions under [CC BY-NC-SA 4.0](LICENSE) to the extent the project holds the relevant rights. This covers the project's code, documentation and contributions to the pixel art and animation, including the README preview. The same terms apply to those contributions in Agent Cast.
 
 When sharing, identify the work and creators, keep the source and license information, link to the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/), and describe any changes. Use the licensed material only for noncommercial purposes. Share adaptations under the same license or one compatible with it. Keep any applicable upstream notices. The [legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en) governs.
 

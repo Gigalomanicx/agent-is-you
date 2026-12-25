@@ -23,4 +23,3 @@ SYMBOLS = tuple(pair[1] for pair in CAST)
 COLOURS = {name: row[i + 2] for row in CAST for i, name in enumerate(row[:2])}
 # The original two pairs keep their original editor IDs and positions.
 NOUNS = HEROES[:2] + SYMBOLS[:2] + tuple(name for row in CAST[2:] for name in row[:2])
-LEVEL_COUNT = 8

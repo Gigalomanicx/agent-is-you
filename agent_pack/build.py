@@ -9,7 +9,7 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from . import levels, manage, preview, sprites
+from . import manage, preview, sprites
 from .kit.pack import registration
 from .roster import CAST, HEROES, NOUNS
 
@@ -29,11 +29,6 @@ def game_files():
     yield manage.PLUGIN, registration("aiy", 6801, objects)
     for name, image in sprites.files():
         yield "Data/Sprites/" + name, png(image)
-    for level in levels.demos():
-        stem = "Data/Worlds/levels/" + level.filename
-        yield stem + ".l", level.binary()
-        yield stem + ".ld", level.metadata()
-        yield stem + ".png", png(preview.thumbnail(level.number))
 
 
 def stage(folder=DIST):
@@ -77,17 +72,9 @@ def gallery_page(files):
         for name, raw in files.items()
         if name.startswith("Data/Sprites/")
     }
-    pairs = []
-    for row in CAST:
-        numbers = [
-            f"{level.number:02}"
-            for level in levels.demos()
-            if row[0] in {item.name for item in level.palette()}
-        ]
-        pairs.append([*row, " · ".join(numbers)])
     template = (HERE / "gallery.html").read_text(encoding="utf-8")
     return (
-        template.replace("__PAIRS__", json.dumps(pairs))
+        template.replace("__PAIRS__", json.dumps(CAST))
         .replace("__SPRITES__", json.dumps(sprites_data, separators=(",", ":")))
         .encode("utf-8")
     )

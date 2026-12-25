@@ -1,1 +1,1 @@
-"""AGENT IS YOU art pack, editor registration and original local levels."""
+"""AGENT IS YOU art pack and editor registration."""

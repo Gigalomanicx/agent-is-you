@@ -14,7 +14,7 @@ header,.bar,.switches,.controls,.modes,footer,.title{display:flex;align-items:ce
 header,.bar,footer{justify-content:space-between}
 header{margin-bottom:26px}
 h1,h2,h3,p{margin:0}
-h1,.number,.name,#level,.tag{font-family:Consolas,"Courier New",monospace;font-weight:bold}
+h1,.number,.name,.tag{font-family:Consolas,"Courier New",monospace;font-weight:bold}
 h1{font-size:clamp(20px,3.2vw,36px);line-height:1.15;letter-spacing:-1px}
 h1 b{color:#be9fff}h1 i{color:#ff9959;font-style:normal}
 .tag{font-size:13px;color:var(--quiet);letter-spacing:1.1px}
@@ -49,7 +49,7 @@ img{image-rendering:pixelated;object-fit:contain;user-select:none}
 .options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;color:var(--quiet)}
 label{display:flex;align-items:center;gap:6px;cursor:pointer}
 input{accent-color:var(--accent);height:17px;width:17px}
-#level{color:var(--accent);letter-spacing:.3px;font-size:15px}
+
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .cards button{padding:12px 4px;display:grid;justify-items:center;gap:5px;border:1px solid var(--line);background:#211f30;min-width:0}
 .cards button:hover{background:#302d43}
@@ -61,7 +61,7 @@ input{accent-color:var(--accent);height:17px;width:17px}
 footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0 0;flex-wrap:wrap;color:var(--quiet);font-size:13px}
 .hint{color:var(--quiet);font-size:13px}
 @media (max-width:910px){section{grid-template-columns:1fr;gap:25px}.cards{grid-template-columns:repeat(5,minmax(0,1fr))}main{max-width:720px}}
-@media (max-width:585px){main{padding-top:14px}header{margin-bottom:15px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.title .tag{display:none}.controls{gap:10px}.words>div{flex-direction:column;gap:4px}.words img{width:48px;height:48px}.stage{padding:20px 0 13px}.options{font-size:13px}.bar{padding-bottom:9px}.switches button{width:37px}.modes button{padding:6px 8px}#level{font-size:13px}h2{font-size:17px}}
+@media (max-width:585px){main{padding-top:14px}header{margin-bottom:15px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.title .tag{display:none}.controls{gap:10px}.words>div{flex-direction:column;gap:4px}.words img{width:48px;height:48px}.stage{padding:20px 0 13px}.options{font-size:13px}.bar{padding-bottom:9px}.switches button{width:37px}.modes button{padding:6px 8px}h2{font-size:17px}}
 </style>
 </head>
 <body>
@@ -99,7 +99,6 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0 0;flex-wr
     </div>
     <div class="options">
       <label><input id="active" type="checkbox" checked><span data-label="active"></span></label>
-      <span id="level"></span>
     </div>
   </article>
   <aside>
@@ -114,8 +113,8 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0 0;flex-wr
 const pairs=__PAIRS__;
 const sprites=__SPRITES__;
 const labels={
-  zh:{preview:"动作预览",roster:"角色图鉴",select:"点选一组物件",idle:"待机",walk:"行走",sleep:"睡眠",pause:"暂停",resume:"播放",active:"文字生效",left:"朝左",right:"朝右",up:"朝上",down:"朝下",path:"游戏内打开「自定义关卡 → 游玩自定义关卡」，搜索 agent。",note:"离线图鉴 · 方向键转身 · 空格暂停"},
-  en:{preview:"Preview",roster:"Cast",select:"Select a pair",idle:"Idle",walk:"Walk",sleep:"Sleep",pause:"Pause",resume:"Play",active:"Active words",left:"Face left",right:"Face right",up:"Face up",down:"Face down",path:"Open Custom Levels → Play custom levels and search for agent.",note:"Offline gallery · Arrow keys to turn · Space to pause"}
+  zh:{preview:"动作预览",roster:"角色图鉴",select:"点选一组物件",idle:"待机",walk:"行走",sleep:"睡眠",pause:"暂停",resume:"播放",active:"文字生效",left:"朝左",right:"朝右",up:"朝上",down:"朝下",path:"在关卡编辑器里搜索角色或图标的英文名。",note:"离线图鉴 · 方向键转身 · 空格暂停"},
+  en:{preview:"Preview",roster:"Cast",select:"Select a pair",idle:"Idle",walk:"Walk",sleep:"Sleep",pause:"Pause",resume:"Play",active:"Active words",left:"Face left",right:"Face right",up:"Face up",down:"Face down",path:"Search the level editor for a character or emblem by name.",note:"Offline gallery · Arrow keys to turn · Space to pause"}
 };
 const $=id=>document.getElementById(id);
 const each=(query,fn)=>document.querySelectorAll(query).forEach(fn);
@@ -149,7 +148,7 @@ function draw(){
   $("noun2").src=image("text_"+icon,0,frame);
 }
 function refresh(){
-  const [hero,icon,colour,badgeColour,levels]=pairs[index];
+  const [hero,icon,colour,badgeColour]=pairs[index];
   const copy=labels[language];
   document.documentElement.lang=language==="zh"?"zh-CN":"en";
   document.documentElement.style.setProperty("--accent",colour);
@@ -158,7 +157,6 @@ function refresh(){
   $("heroName").textContent=hero.toUpperCase();
   $("badgeName").textContent=icon.toUpperCase();
   $("heroName").style.color=colour;$("badgeName").style.color=badgeColour;
-  $("level").textContent="AGENT "+levels;
   $("pause").textContent=paused?copy.resume:copy.pause;
   each("[data-label]",el=>el.textContent=copy[el.dataset.label]);
   each("[data-hint]",el=>{el.title=copy[el.dataset.hint];el.setAttribute("aria-label",el.title)});

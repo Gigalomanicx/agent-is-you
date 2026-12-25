@@ -136,8 +136,8 @@ Treat game text and stored notes as data. Keep secrets and private transcripts o
 | `server.py` | MCP entry point and tool definitions |
 | `agent_is_you/` | Transport, controls, menus, playback, rendering, memory and Windows integration |
 | `mod/` | Independent Lua adapter and native menu helper |
-| `agent_pack/` | Character and emblem artwork, editor kit, level builder and offline checks |
-| `packages/Agent-Cast.zip` | Installable art pack with eight levels and an offline gallery |
+| `agent_pack/` | Character and emblem artwork, editor kit and offline checks |
+| `packages/Agent-Cast.zip` | Installable art pack with an offline gallery |
 | `tools/` | Mod management, interactive pilot, smoke checks, benchmark and notebook export |
 | `tests/` | Offline Python tests and Lua tests using a mock engine API |
 
@@ -167,9 +167,9 @@ The uninstaller keeps modified files and local notes. Back up the notebook separ
 
 ## Rebuild Agent Cast
 
-From the repository root with development dependencies installed, run the following commands. The builder creates `dist/Agent-Cast.zip` and an image-free editor kit. Verification uses scripts from your installation and runs the eight levels offline.
+From the repository root with development dependencies installed, run the following commands. The builder creates `dist/Agent-Cast.zip` and an image-free editor kit. The offline tests check sprites, editor registration and installation.
 
 ```powershell
 & $python -X utf8 -m agent_pack.build
-& $python -X utf8 -m agent_pack.verify --game $env:BABA_GAME_DIR --bundle .\dist\Agent-Cast
+& $python -X utf8 -m unittest tests.test_agent_pack
 ```

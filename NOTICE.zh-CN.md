@@ -4,7 +4,7 @@
 
 ## AGENT IS YOU
 
-**Gigalomanicx** 将本项目有权授权的代码、文档、原创关卡编排、像素绘制和动画制作等贡献按 [CC BY-NC-SA 4.0](LICENSE) 发布，包含 README 头图和 Agent Cast 压缩包中相应的内容。
+**Gigalomanicx** 将本项目有权授权的代码、文档、像素绘制和动画制作等贡献按 [CC BY-NC-SA 4.0](LICENSE) 发布，包含 README 头图和 Agent Cast 压缩包中相应的内容。
 
 分享时请注明作品与作者，保留来源、相关声明和[许可链接](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)，并说明做了哪些修改。许可限非商业使用，改编作品须采用相同或兼容的许可。具体条件以[许可法律文本](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans)为准。
 

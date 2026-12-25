@@ -136,8 +136,8 @@ codex mcp get baba-is-you
 | `server.py` | MCP 入口及工具定义 |
 | `agent_is_you/` | 通信、控制、菜单、实时播放、渲染、记忆和 Windows 窗口支持 |
 | `mod/` | 独立 Lua 模组和菜单适配器 |
-| `agent_pack/` | 角色和图标源码、编辑器工具、关卡生成和离线检查 |
-| `packages/Agent-Cast.zip` | 含八个试玩关卡及离线图鉴的完整安装包 |
+| `agent_pack/` | 角色和图标源码、编辑器工具和离线检查 |
+| `packages/Agent-Cast.zip` | 含角色、图标及离线图鉴的完整安装包 |
 | `tools/` | 安装管理、交互客户端、握手检查、性能测量和技巧导出 |
 | `tests/` | Python 离线测试及使用模拟引擎接口的 Lua 测试 |
 
@@ -167,9 +167,9 @@ codex mcp remove baba-is-you
 
 ## 重新构建 Agent Cast
 
-安装开发依赖后，在仓库根目录运行以下命令。构建器会生成 `dist/Agent-Cast.zip` 和一个不带美术素材的编辑器工具包。验证命令会读取本机安装的游戏脚本，离线测试八个关卡。
+安装开发依赖后，在仓库根目录运行以下命令。构建器会生成 `dist/Agent-Cast.zip` 和一个不带美术素材的编辑器工具包。测试会离线检查素材、编辑器注册和安装流程。
 
 ```powershell
 & $python -X utf8 -m agent_pack.build
-& $python -X utf8 -m agent_pack.verify --game $env:BABA_GAME_DIR --bundle .\dist\Agent-Cast
+& $python -X utf8 -m unittest tests.test_agent_pack
 ```

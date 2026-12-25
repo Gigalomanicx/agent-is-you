@@ -5,16 +5,15 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-from configparser import ConfigParser
 from contextlib import redirect_stdout
-from io import BytesIO, StringIO
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from PIL import Image
 
-from agent_pack import build, levels, manage, roster, sprites
+from agent_pack import build, manage, roster, sprites
 from agent_pack.kit import pack
 
 try:
@@ -39,24 +38,16 @@ class CastTests(unittest.TestCase):
                 colours = {rgb[:3] for rgb in sprites.symbol(name, frame).get_flattened_data() if rgb[3]}
                 self.assertEqual(colours, {expected})
 
-    def test_paired_level_palettes(self):
-        seen = set()
-        self.assertEqual(len(levels.demos()), roster.LEVEL_COUNT)
-        for stage in levels.demos():
-            cfg = ConfigParser(interpolation=None)
-            cfg.read_string(stage.metadata().decode("ascii"))
-            self.assertLessEqual(len(cfg["general"]["name"]), 24)
-            entries = stage.palette()
-            self.assertEqual(len(entries), len({entry.key for entry in entries}))
-            self.assertEqual(len(entries), len({entry.tile for entry in entries}))
-            for i, entry in enumerate(entries, 1):
-                if entry in levels.CUSTOM:
-                    partner = int(cfg["currobjlist"][f"{i}pair"])
-                    self.assertEqual(entries[partner - 1].name, entry.partner)
-                    self.assertEqual(cfg["tiles"][entry.key + "_image"], entry.sprite)
-                    self.assertEqual(cfg["tiles"][entry.key + "_name"], entry.name)
-            seen.update(item.name for layer in stage.layers for item, _ in layer.values())
-        self.assertTrue({entry.name for entry in levels.CUSTOM}.issubset(seen))
+    def test_distribution_contains_only_sprites_and_registration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with ZipFile(build.build(Path(tmp))) as archive:
+                prefix = "Agent-Cast/Data/"
+                data = [name for name in archive.namelist() if name.startswith(prefix)]
+                self.assertEqual(len(data), 1036)
+                self.assertEqual(
+                    [name for name in data if not name.startswith(prefix + "Sprites/")],
+                    ["Agent-Cast/" + manage.PLUGIN],
+                )
 
     @unittest.skipUnless(LuaRuntime, "Install requirements-dev.txt for Lua tests.")
     def test_editor_registration_on_load_and_reload(self):
@@ -69,12 +60,14 @@ class CastTests(unittest.TestCase):
         lua.execute(script)
         g = lua.globals()
         self.assertEqual(len(g.editor_objlist_order), 60)
-        for entry in levels.CUSTOM:
-            obj = g.editor_objlist[entry.editor_id]
-            self.assertEqual(obj.name, entry.name)
-            self.assertEqual(obj.sprite, entry.sprite)
-            self.assertEqual(obj.tiling, 2 if entry.animated else -1)
-            self.assertEqual(g.editor_objlist_reference[entry.name], entry.editor_id)
+        for i, noun in enumerate(roster.NOUNS):
+            for offset, prefix in enumerate(("", "text_")):
+                editor_id = 6801 + 2 * i + offset
+                obj = g.editor_objlist[editor_id]
+                self.assertEqual(obj.name, prefix + noun)
+                self.assertEqual(obj.sprite, prefix + "aiy_" + noun)
+                self.assertEqual(obj.tiling, 2 if not prefix and noun in roster.HEROES else -1)
+                self.assertEqual(g.editor_objlist_reference[obj.name], editor_id)
 
     @unittest.skipUnless(LuaRuntime, "Install requirements-dev.txt for Lua tests.")
     def test_registration_conflict_keeps_other_entries(self):
@@ -117,7 +110,7 @@ class CastTests(unittest.TestCase):
         ), redirect_stdout(StringIO()):
             root = Path(tmp)
             bundle, contents = build.stage(root)
-            self.assertEqual(len(manage.payload(bundle)), 1060)
+            self.assertEqual(len(manage.payload(bundle)), 1036)
             self.assertIn("LICENSE", contents)
             self.assertNotIn("RELEASE.zh-CN.md", contents)
             game = root / "Example Game"
@@ -128,7 +121,7 @@ class CastTests(unittest.TestCase):
             self.assertTrue(manage.apply("install", game, bundle))
             self.assertTrue(manage.apply("install", game, bundle))
             self.assertTrue(manage.apply("status", game, bundle))
-            name = "Data/Worlds/levels/aiy_duo_05.ld"
+            name = "Data/Sprites/aiy_gpt_0_1.png"
             target = game / name
             target.write_bytes(b"local edit")
             for action in ("uninstall", "install"):
@@ -147,7 +140,3 @@ class CastTests(unittest.TestCase):
         html = build.gallery_page(data)
         self.assertEqual(html.count(b'":"iVBORw0KGgo'), 1035)
         self.assertNotIn(b"__SPRITES__", html)
-        for name, raw in data.items():
-            if name.startswith("Data/Worlds/") and name.endswith(".png"):
-                with Image.open(BytesIO(raw)) as image:
-                    self.assertEqual(image.size, (216, 112))
