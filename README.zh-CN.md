@@ -1,4 +1,4 @@
-![AGENT IS YOU 全员角色、图标和文字块](docs/agent-cast.png)
+![AGENT IS YOU 全员角色、图标和文字块](docs/agent-cast.gif)
 
 # AGENT IS YOU
 

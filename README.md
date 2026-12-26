@@ -1,4 +1,4 @@
-![AGENT IS YOU characters, emblems and movable words](docs/agent-cast.png)
+![AGENT IS YOU characters, emblems and movable words](docs/agent-cast.gif)
 
 # AGENT IS YOU
 
